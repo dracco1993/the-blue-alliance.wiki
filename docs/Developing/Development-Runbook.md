@@ -48,19 +48,27 @@ $ ./ops/lint_node.sh
 $ ./ops/lint_node.sh --fix
 ```
 
+## Using the local Dockerfile
+By default Vagrant will look for the pre-built Docker container upstream when provisioning a development container. To use the local `Dockerfile`, comment out the [`d.image =`](https://github.com/the-blue-alliance/the-blue-alliance/blob/181043acc9759dd8347b89337d9f724451d8297f/Vagrantfile#L40) line and uncomment the [`d.build_dir =`](https://github.com/the-blue-alliance/the-blue-alliance/blob/181043acc9759dd8347b89337d9f724451d8297f/Vagrantfile#L43) line in the `Vagrantfile`.
+
 ## Reprovisioning the Development Container
 If you run into issues, especially after not working with your dev instance for a while, try reprovisioning and restarting your development container.
 ```
+$ vagrant up --provision
+```
+
+The Vagrant container may be out of date as well. In this situation, destroy and recreate your local Vagrant image.
+```
 $ vagrant halt
 $ vagrant destroy
-$ vagrant up --provider=docker
+$ vagrant up
 ```
 
 If you have problems destroying your container via Vagrant, you can remove the container via Docker.
 ```
 $ docker stop tba
 $ docker rm tba
-$ vagrant up --provider=docker
+$ vagrant up
 ```
 
 ## Generating Type Checker Stubs
@@ -70,7 +78,12 @@ $ stubgen -p google.cloud.ndb -o stubs/
 ```
 
 ### Patching Type Checker Stubs
-`stubgen` stubs our type checker but doesn’t add proper types. Manual edits to the type checking stubs can be made. Any edits should be checked in to source control as a patch file so they may be re-applied easily if dependencies are updated and stubs need to be re-generated. To create a patch file, first make changes to the stubs and then save the differences to a patch file.
+`stubgen` stubs our type checker but doesn’t add proper types. Manual edits to the type checking stubs can be made. Any edits should be checked in to source control as a patch file so they may be re-applied easily if dependencies are updated and stubs need to be re-generated. `mypy` must be installed for `stubgen`
+```
+$ pip install mypy
+```
+
+To create a patch file, first make changes to the stubs and then save the differences to a patch file.
 ```
 $ git diff > stubs/patch/{module}.patch
 ```
